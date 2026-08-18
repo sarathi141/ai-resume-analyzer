@@ -1,1 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+<title>AI Resume Analyzer & Job Recommendation</title>
+
+<!-- Google Font -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<!-- Font Awesome -->
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+<style>
+
+/* =========================
+   GLOBAL
+========================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Inter", sans-serif;
+    background: #f5f6ff;
+    color: #10152f;
+}
+
+button,
+input {
+    font-family: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+/* =========================
+   MAIN LAYOUT
+========================= */
+
+.app {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* =========================
+   SIDEBAR
+========================= */
+
+.sidebar {
+    width: 270px;
+    min-height: 100vh;
+    background: #f8f9ff;
+    border-right: 1px solid #e8e9f5;
+    padding: 18px 15px;
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    z-index: 100;
+}
+
+.logo-area {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 12px 22px;
+}
+
+.logo {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: white;
+    border: 2px solid #7151ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #4c38e8;
+    font-size: 25px;
+    box-shadow: 0 5px 15px rgba(91, 70, 230, .12);
+}
+
+.logo-text h2 {
+    font-size: 21px;
+    line-height: 1.15;
+    font-weight: 800;
+}
+
+.logo-text span {
+    display: block;
+    color: #5d46f5;
+    font-size: 15px;
+    font-weight: 600;
+    margin-top: 2px;
+}
+
+.menu {
+    margin-top: 5px;
+}
+
+.menu-item {
+    width: 100%;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 0 18px;
+    border-radius: 8px;
+    margin-bottom: 7px;
+    color: #12172e;
+    font-size: 15px;
+    font-weight: 500;
+    transition: .2s;
+}
+
+.menu-item i {
+    width: 25px;
+    text-align: center;
+    font-size: 21px;
+}
+
+.menu-item:hover {
+    background: #eeeaff;
+    color: #563df2;
+}
+
+.menu-item.active {
+    background: linear-gradient(90deg, #5940f5, #6545f6);
+    color: white;
+    box-shadow: 0 7px 16px rgba(91, 64, 245, .22);
+}
+
+/* Sidebar Illustration */
+
+.sidebar-art {
+    margin-top: 30px;
+    height: 250px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+.art-circle {
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(
+        circle,
+        rgba(107, 76, 255, .15),
+        rgba(107, 76, 255, 0)
+    );
+}
+
+.robot-document {
+    position: absolute;
+    right: 60px;
+    top: 15px;
+    width: 90px;
+    height: 125px;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(75, 57, 160, .12);
+    padding: 12px;
+}
+
+.robot-document::before {
+    content: "RESUME";
+    color: #4333be;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.doc-line {
+    height: 5px;
+    background: #d8d8ec;
+    border-radius: 4px;
+    margin-top: 10px;
+}
+
+.doc-line.short {
+    width: 60%;
+}
+
+.person {
+    position: absolute;
+    bottom: 8px;
+    left: 35px;
+    width: 75px;
+    height: 110px;
+    background: #28399d;
+    border-radius: 45px 45px 15px 15px;
+}
+
+.person::before {
+    content: "";
+    position: absolute;
+    width: 35px;
+    height: 35px;
+    background: #f2b68d;
+    border-radius: 50%;
+    top: -28px;
+    left: 20px;
+}
+
+.laptop {
+    position: absolute;
+    bottom: 23px;
+    left: 82px;
+    width: 125px;
+    height: 70px;
+    background: #b8c1dc;
+    border-radius: 7px;
+    transform: perspective(200px) rotateX(-8deg);
+}
+
+.quote-card {
+    margin-top: 0;
+    padding: 18px 20px;
+    border-radius: 12px;
+    background: linear-gradient(145deg, #f0ecff, #faf9ff);
+    color: #593ef0;
+    font-size: 14px;
+    line-height: 1.7;
+    font-weight: 600;
+}
+
+/* =========================
+   CONTENT
+========================= */
+
+.main {
+    margin-left: 270px;
+    width: calc(100% - 270px);
+}
+
+/* =========================
+   TOP NAV
+========================= */
+
+.topbar {
+    height: 85px;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    border-bottom: 1px solid #eeeeF7;
+}
+
+.menu-toggle {
+    border: none;
+    background: transparent;
+    font-size: 25px;
+    color: #11172f;
+}
+
+.top-right {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+}
+
+.notification {
+    font-size: 22px;
+    color: #11172f;
+    position: relative;
+}
+
+.notification::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #6948fa;
+    position: absolute;
+    right: -2px;
+    top: 0;
+}
+
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.profile-icon {
+    width: 43px;
+    height: 43px;
+    border-radius: 50%;
+    background: #6144ec;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+}
+
+.profile span {
+    font-weight: 600;
+}
+
+.profile i {
+    margin-left: 5px;
+}
+
+/* =========================
+   DASHBOARD
+========================= */
+
+.dashboard {
+    padding: 0 22px 25px;
+}
+
+/* =========================
+   HERO
+========================= */
+
+.hero {
+    height: 200px;
+    margin-bottom: 19px;
+    border-radius: 15px;
+    overflow: hidden;
+    position: relative;
+    background:
+        linear-gradient(
+            105deg,
+            #1194e9 0%,
+            #254ce8 45%,
+            #7946f2 100%
+        );
+    color: white;
+    padding: 34px 95px;
+}
+
+.hero h1 {
+    font-size: 35px;
+    line-height: 1.28;
+    font-weight: 800;
+    max-width: 650px;
+}
+
+.hero p {
+    margin-top: 15px;
+    font-size: 17px;
+    font-weight: 500;
+}
+
+.hero-stars {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.star {
+    position: absolute;
+    color: rgba(255,255,255,.8);
+    font-size: 15px;
+}
+
+.star:nth-child(1) { left: 25px; top: 28px; }
+.star:nth-child(2) { left: 50%; top: 35px; }
+.star:nth-child(3) { right: 130px; top: 50px; }
+.star:nth-child(4) { right: 35px; top: 120px; }
+.star:nth-child(5) { left: 65%; bottom: 30px; }
+
+.hero-illustration {
+    position: absolute;
+    right: 70px;
+    top: 12px;
+    width: 390px;
+    height: 180px;
+}
+
+.monitor {
+    position: absolute;
+    right: 30px;
+    top: 0;
+    width: 230px;
+    height: 155px;
+    background: #e8f3ff;
+    border: 7px solid #25275c;
+    border-radius: 10px;
+    transform: perspective(600px) rotateY(-4deg);
+    padding: 17px;
+    color: #26319c;
+    font-weight: 800;
+}
+
+.monitor::before {
+    content: "RESUME";
+    display: block;
+    font-size: 16px;
+    margin-bottom: 15px;
+}
+
+.monitor-line {
+    width: 75%;
+    height: 7px;
+    border-radius: 5px;
+    background: #bdc8e7;
+    margin: 9px 0;
+}
+
+.monitor-line.small {
+    width: 48%;
+}
+
+.magnify {
+    position: absolute;
+    right: -5px;
+    top: 55px;
+    width: 70px;
+    height: 70px;
+    border: 9px solid #27316c;
+    border-radius: 50%;
+    background: rgba(255,255,255,.5);
+}
+
+.magnify::after {
+    content: "";
+    position: absolute;
+    width: 55px;
+    height: 10px;
+    background: #27316c;
+    right: -40px;
+    bottom: -23px;
+    transform: rotate(48deg);
+    border-radius: 5px;
+}
+
+.briefcase {
+    position: absolute;
+    bottom: 4px;
+    left: 55px;
+    width: 82px;
+    height: 60px;
+    border-radius: 9px;
+    background: #343a65;
+}
+
+.briefcase::before {
+    content: "";
+    position: absolute;
+    width: 30px;
+    height: 13px;
+    border: 5px solid #343a65;
+    border-bottom: none;
+    border-radius: 7px 7px 0 0;
+    left: 25px;
+    top: -15px;
+}
+
+/* =========================
+   GRID
+========================= */
+
+.top-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 1.05fr 1fr;
+    gap: 15px;
+}
+
+.bottom-grid {
+    display: grid;
+    grid-template-columns: 2.15fr 1fr;
+    gap: 15px;
+    margin-top: 14px;
+}
+
+/* =========================
+   CARD
+========================= */
+
+.card {
+    background: white;
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 3px 18px rgba(40, 39, 100, .06);
+}
+
+.card-title {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    font-size: 19px;
+    font-weight: 750;
+    margin-bottom: 18px;
+}
+
+.card-title i {
+    color: #6345ee;
+    font-size: 22px;
+}
+
+/* =========================
+   UPLOAD
+========================= */
+
+.upload-area {
+    height: 190px;
+    border: 2px dashed #7250ff;
+    border-radius: 12px;
+    background: #faf9ff;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    transition: .2s;
+}
+
+.upload-area.dragging {
+    background: #eeeaff;
+    transform: scale(1.01);
+}
+
+.upload-icon {
+    color: #7047f6;
+    font-size: 42px;
+    margin-bottom: 12px;
+}
+
+.upload-area p {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.upload-or {
+    margin: 5px 0;
+}
+
+.choose-btn {
+    background: linear-gradient(90deg, #6744f1, #7147f5);
+    color: white;
+    border: none;
+    border-radius: 7px;
+    padding: 10px 28px;
+    font-size: 15px;
+    font-weight: 600;
+    box-shadow: 0 5px 12px rgba(99, 65, 238, .2);
+}
+
+.support {
+    color: #596078;
+    font-size: 13px;
+    margin-top: 12px;
+}
+
+/* =========================
+   SKILLS
+========================= */
+
+.skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.skill {
+    background: #e9faed;
+    color: #101c1a;
+    padding: 10px 14px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.skill i {
+    color: #20b65a;
+    margin-right: 7px;
+}
+
+.total-skills {
+    text-align: center;
+    margin-top: 22px;
+    color: #6244ef;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+/* =========================
+   SUMMARY
+========================= */
+
+.summary-row {
+    display: grid;
+    grid-template-columns: 28px 115px 18px 1fr;
+    align-items: center;
+    min-height: 39px;
+    font-size: 14px;
+}
+
+.summary-row i {
+    color: #6644ee;
+}
+
+.summary-label {
+    font-weight: 600;
+}
+
+.summary-value {
+    font-weight: 600;
+}
+
+/* =========================
+   JOB TABLE
+========================= */
+
+.jobs-card {
+    padding-bottom: 12px;
+}
+
+.job-table {
+    width: 100%;
+    border-collapse: collapse;
+    overflow: hidden;
+}
+
+.job-table th {
+    background: #f1f3fa;
+    padding: 12px 9px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.job-table td {
+    padding: 11px 9px;
+    border-bottom: 1px solid #edf0f6;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.job-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.job-icon {
+    width: 25px;
+    height: 25px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #315adf;
+    font-size: 20px;
+}
+
+.location {
+    color: #11172f;
+}
+
+.location i {
+    color: #6948f5;
+    margin-right: 5px;
+}
+
+.score {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.score-number {
+    padding: 7px 9px;
+    background: #e5fae9;
+    color: #159542;
+    border-radius: 6px;
+    font-weight: 700;
+}
+
+.progress {
+    width: 75px;
+    height: 8px;
+    border-radius: 8px;
+    background: #e5e9f2;
+    overflow: hidden;
+}
+
+.progress span {
+    height: 100%;
+    display: block;
+    background: #1bc968;
+    border-radius: inherit;
+}
+
+.details-btn {
+    background: #6744ee;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 13px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.details-btn:hover {
+    background: #5031d6;
+}
+
+/* =========================
+   QUICK ACTIONS
+========================= */
+
+.quick-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.quick-btn {
+    width: 100%;
+    border: none;
+    height: 31px;
+    color: white;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.email-btn {
+    background: #18c65c;
+}
+
+.download-btn {
+    background: #1889df;
+}
+
+.sent-btn {
+    background: #ff9e00;
+}
+
+.quick-btn:hover {
+    opacity: .9;
+    transform: translateY(-1px);
+}
+
+/* =========================
+   RECOMMENDATION
+========================= */
+
+.recommendation {
+    margin-top: 14px;
+}
+
+.recommendation-body {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.donut {
+    width: 105px;
+    height: 105px;
+    border-radius: 50%;
+    background:
+        conic-gradient(
+            #1bc968 0 52%,
+            #ffad00 52% 84%,
+            #ff3d32 84% 100%
+        );
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.donut::before {
+    content: "";
+    position: absolute;
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    background: white;
+}
+
+.donut-text {
+    position: relative;
+    z-index: 1;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.legend {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 12px;
+    width: 100%;
+}
+
+.legend-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.legend-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+}
+
+.green { background: #1bc968; }
+.yellow { background: #ffad00; }
+.red { background: #ff3d32; }
+
+/* =========================
+   BOTTOM FEATURES
+========================= */
+
+.features {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    margin-top: 20px;
+    gap: 20px;
+    padding: 5px 35px;
+}
+
+.feature {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 13px;
+    color: #151a31;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.feature i {
+    color: #6245ed;
+    font-size: 32px;
+}
+
+/* =========================
+   MODAL
+========================= */
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(17, 19, 45, .55);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal.active {
+    display: flex;
+}
+
+.modal-box {
+    width: 500px;
+    max-width: 90%;
+    background: white;
+    border-radius: 15px;
+    padding: 25px;
+    box-shadow: 0 15px 50px rgba(0,0,0,.2);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.modal-header h2 {
+    color: #553de5;
+}
+
+.close {
+    background: transparent;
+    border: none;
+    font-size: 25px;
+}
+
+.modal-content p {
+    margin: 10px 0;
+}
+
+/* =========================
+   TOAST
+========================= */
+
+.toast {
+    position: fixed;
+    right: 25px;
+    bottom: 25px;
+    background: #181b34;
+    color: white;
+    padding: 14px 22px;
+    border-radius: 8px;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: .3s;
+    z-index: 2000;
+}
+
+.toast.show {
+    transform: translateY(0);
+    opacity: 1;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media(max-width: 1200px) {
+
+    .hero {
+        padding-left: 45px;
+    }
+
+    .hero-illustration {
+        right: 15px;
+        transform: scale(.8);
+        transform-origin: right center;
+    }
+
+    .top-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .top-grid .summary-card {
+        grid-column: span 2;
+    }
+
+    .features {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media(max-width: 900px) {
+
+    .sidebar {
+        transform: translateX(-100%);
+        transition: .3s;
+    }
+
+    .sidebar.open {
+        transform: translateX(0);
+    }
+
+    .main {
+        margin-left: 0;
+        width: 100%;
+    }
+
+    .hero {
+        height: 220px;
+        padding: 35px;
+    }
+
+    .hero h1 {
+        font-size: 28px;
+        max-width: 500px;
+    }
+
+    .hero-illustration {
+        opacity: .3;
+    }
+
+    .bottom-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 650px) {
+
+    .dashboard {
+        padding: 0 10px 20px;
+    }
+
+    .top-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .top-grid .summary-card {
+        grid-column: auto;
+    }
+
+    .hero {
+        height: 240px;
+        padding: 28px 22px;
+    }
+
+    .hero h1 {
+        font-size: 25px;
+    }
+
+    .hero p {
+        font-size: 14px;
+    }
+
+    .hero-illustration {
+        display: none;
+    }
+
+    .job-table {
+        min-width: 700px;
+    }
+
+    .jobs-card {
+        overflow-x: auto;
+    }
+
+    .features {
+        grid-template-columns: 1fr 1fr;
+        padding: 5px;
+    }
+
+    .feature {
+        justify-content: flex-start;
+    }
+
+    .profile span {
+        display: none;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<!-- =====================================================
+     SIDEBAR
+===================================================== -->
+
+<aside class="sidebar" id="sidebar">
+
+    <div class="logo-area">
+
+        <div class="logo">
+            <i class="fa-solid fa-robot"></i>
+        </div>
+
+        <div class="logo-text">
+            <h2>AI Resume Analyzer</h2>
+            <span>& Job Recommender</span>
+        </div>
+
+    </div>
+
+
+    <nav class="menu">
+
+        <div class="menu-item active" onclick="selectMenu(this)">
+            <i class="fa-solid fa-house"></i>
+            Dashboard
+        </div>
+
+        <div class="menu-item" onclick="selectMenu(this); openUpload()">
+            <i class="fa-solid fa-upload"></i>
+            Upload Resume
+        </div>
+
+        <div class="menu-item" onclick="selectMenu(this); showToast('Resume Analysis opened')">
+            <i class="fa-regular fa-file-lines"></i>
+            Resume Analysis
+        </div>
+
+        <div class="menu-item" onclick="selectMenu(this); showToast('Recommended Jobs opened')">
+            <i class="fa-regular fa-clipboard"></i>
+            Recommended Jobs
+        </div>
+
+        <div class="menu-item" onclick="selectMenu(this); showToast('Sent Jobs opened')">
+            <i class="fa-regular fa-envelope"></i>
+            Sent Jobs (Email)
+        </div>
+
+        <div class="menu-item" onclick="selectMenu(this); showToast('Profile opened')">
+            <i class="fa-regular fa-user"></i>
+            Profile
+        </div>
+
+        <div class="menu-item" onclick="selectMenu(this); showToast('Settings opened')">
+            <i class="fa-solid fa-gear"></i>
+            Settings
+        </div>
+
+        <div class="menu-item" onclick="selectMenu(this); showToast('About Us opened')">
+            <i class="fa-regular fa-circle-question"></i>
+            About Us
+        </div>
+
+    </nav>
+
+
+    <div class="sidebar-art">
+
+        <div class="art-circle"></div>
+
+        <div class="robot-document">
+            <div class="doc-line"></div>
+            <div class="doc-line"></div>
+            <div class="doc-line short"></div>
+        </div>
+
+        <div class="person"></div>
+
+        <div class="laptop"></div>
+
+    </div>
+
+
+    <div class="quote-card">
+        ❝
+        Your Resume<br>
+        is your opportunity.<br>
+        Our AI finds the<br>
+        perfect match for you!!
+        ❞
+    </div>
+
+</aside>
+
+
+<!-- =====================================================
+     MAIN
+===================================================== -->
+
+<main class="main">
+
+<!-- TOP BAR -->
+
+<header class="topbar">
+
+    <button class="menu-toggle" onclick="toggleSidebar()">
+        <i class="fa-solid fa-bars"></i>
+    </button>
+
+    <div class="top-right">
+
+        <div class="notification">
+            <i class="fa-regular fa-bell"></i>
+        </div>
+
+        <div class="profile">
+
+            <div class="profile-icon">
+                <i class="fa-solid fa-user"></i>
+            </div>
+
+            <span>Hello, User</span>
+
+            <i class="fa-solid fa-chevron-down"></i>
+
+        </div>
+
+    </div>
+
+</header>
+
+
+<section class="dashboard">
+
+
+<!-- =====================================================
+  
